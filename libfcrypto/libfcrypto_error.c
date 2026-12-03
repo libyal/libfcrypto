@@ -77,7 +77,7 @@ int libfcrypto_error_sprint(
  */
 int libfcrypto_error_backtrace_fprint(
      libfcrypto_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 
