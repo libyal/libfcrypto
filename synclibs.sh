@@ -24,7 +24,7 @@ do
 
         IFS=$OLDIFS
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
     (cd "${LOCAL_LIB}-$$" && git fetch --quiet --all --tags --prune)
 
@@ -48,7 +48,7 @@ do
 
         IFS=$OLDIFS
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
 
     LOCAL_LIB_UPPER=$(echo "${LOCAL_LIB}" | tr '[:lower:]' '[:upper:]')
@@ -201,5 +201,5 @@ done
 
 IFS=$OLDIFS
 
-exit ${EXIT_SUCCESS}
+exit "${EXIT_SUCCESS}"
 

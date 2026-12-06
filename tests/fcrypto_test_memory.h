@@ -30,29 +30,36 @@ extern "C" {
 
 #if defined( HAVE_MEMORY_TESTS )
 
-/* Memory tests only support x86 or x86-64 architectures */
-#if defined( __x86__ ) || defined( __x86_64__ )
+/* Memory tests only support aarch64, x86 or x86-64 architectures
+ */
+#if defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ )
 
-/* Memory tests cannot be used in combination with DLLs or CygWin */
+/* Memory tests cannot be used in combination with DLLs or CygWin
+ */
 #if !defined( LIBFCRYPTO_DLL_IMPORT ) && !defined( __CYGWIN__ )
 
-/* Memory tests require dlsym */
+/* Memory tests require dlsym
+ */
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
 
 #define HAVE_FCRYPTO_TEST_MEMORY	1
 
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
 #endif /* !defined( LIBFCRYPTO_DLL_IMPORT ) && !defined( __CYGWIN__ ) */
-#endif /* defined( __x86__ ) || defined( __x86_64__ ) */
+#endif /* defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ ) */
 #endif /* defined( HAVE_MEMORY_TESTS ) */
 
 #if defined( HAVE_FCRYPTO_TEST_MEMORY )
 
 extern int fcrypto_test_malloc_attempts_before_fail;
 
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 extern int fcrypto_test_memcpy_attempts_before_fail;
+#endif
 
+#if defined( OPTIMIZATION_DISABLED )
 extern int fcrypto_test_memset_attempts_before_fail;
+#endif
 
 extern int fcrypto_test_realloc_attempts_before_fail;
 

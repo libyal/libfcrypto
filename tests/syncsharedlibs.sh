@@ -31,7 +31,7 @@ do
 
         IFS=$OLDIFS
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
     (cd "${SHARED_LIB}-$$" && git fetch --quiet --all --tags --prune)
 
@@ -63,5 +63,5 @@ done
 
 IFS=$OLDIFS
 
-exit ${EXIT_SUCCESS}
+exit "${EXIT_SUCCESS}"
 

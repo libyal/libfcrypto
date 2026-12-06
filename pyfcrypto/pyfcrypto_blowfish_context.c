@@ -22,15 +22,15 @@
 #include <common.h>
 #include <types.h>
 
-#if defined( HAVE_STDLIB_H ) || defined( HAVE_WINAPI )
+#if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
-#include "pyfcrypto_error.h"
-#include "pyfcrypto_libfcrypto.h"
-#include "pyfcrypto_libcerror.h"
-#include "pyfcrypto_python.h"
 #include "pyfcrypto_blowfish_context.h"
+#include "pyfcrypto_error.h"
+#include "pyfcrypto_libcerror.h"
+#include "pyfcrypto_libfcrypto.h"
+#include "pyfcrypto_python.h"
 #include "pyfcrypto_unused.h"
 
 PyMethodDef pyfcrypto_blowfish_context_object_methods[] = {
@@ -198,6 +198,7 @@ int pyfcrypto_blowfish_context_init(
 {
 	libcerror_error_t *error = NULL;
 	static char *function    = "pyfcrypto_blowfish_context_init";
+	int result               = 0;
 
 	if( pyfcrypto_blowfish_context == NULL )
 	{
@@ -210,9 +211,15 @@ int pyfcrypto_blowfish_context_init(
 	}
 	pyfcrypto_blowfish_context->blowfish_context = NULL;
 
-	if( libfcrypto_blowfish_context_initialize(
-	     &( pyfcrypto_blowfish_context->blowfish_context ),
-	     &error ) != 1 )
+	Py_BEGIN_ALLOW_THREADS
+
+	result = libfcrypto_blowfish_context_initialize(
+	          &( pyfcrypto_blowfish_context->blowfish_context ),
+	          &error );
+
+	Py_END_ALLOW_THREADS
+
+	if( result != 1 )
 	{
 		pyfcrypto_error_raise(
 		 error,
@@ -297,7 +304,7 @@ void pyfcrypto_blowfish_context_free(
 		 &error );
 	}
 	ob_type->tp_free(
-	 (PyObject*) pyfcrypto_blowfish_context );
+	 (PyObject *) pyfcrypto_blowfish_context );
 }
 
 /* Sets the key

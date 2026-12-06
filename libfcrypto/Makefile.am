@@ -11,8 +11,8 @@ libfcrypto_la_SOURCES = \
 	libfcrypto_blowfish_context.c libfcrypto_blowfish_context.h \
 	libfcrypto_definitions.h \
 	libfcrypto_des3_context.c libfcrypto_des3_context.h \
-	libfcrypto_extern.h \
 	libfcrypto_error.c libfcrypto_error.h \
+	libfcrypto_extern.h \
 	libfcrypto_libcerror.h \
 	libfcrypto_rc4_context.c libfcrypto_rc4_context.h \
 	libfcrypto_serpent_context.c libfcrypto_serpent_context.h \
@@ -26,9 +26,9 @@ libfcrypto_la_LIBADD = \
 libfcrypto_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libfcrypto_definitions.h.in \
 	libfcrypto.rc \
-	libfcrypto.rc.in
+	libfcrypto.rc.in \
+	libfcrypto_definitions.h.in
 
 DISTCLEANFILES = \
 	libfcrypto_definitions.h \

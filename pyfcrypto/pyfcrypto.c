@@ -23,15 +23,15 @@
 #include <narrow_string.h>
 #include <types.h>
 
-#if defined( HAVE_STDLIB_H ) || defined( HAVE_WINAPI )
+#if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
 #include "pyfcrypto.h"
 #include "pyfcrypto_blowfish_context.h"
-#include "pyfcrypto_des3_context.h"
 #include "pyfcrypto_crypt.h"
 #include "pyfcrypto_crypt_modes.h"
+#include "pyfcrypto_des3_context.h"
 #include "pyfcrypto_error.h"
 #include "pyfcrypto_libcerror.h"
 #include "pyfcrypto_libfcrypto.h"
@@ -64,7 +64,8 @@ PyMethodDef pyfcrypto_module_methods[] = {
 	  "\n"
 	  "De- or encrypts a block of data using Blowfish-ECB." },
 
-	/* TODO remove deprecated crypt_des3 */
+	/* TODO remove deprecated crypt_des3
+	 */
 
 	{ "crypt_des3",
 	  (PyCFunction) pyfcrypto_crypt_des3,
@@ -83,7 +84,7 @@ PyMethodDef pyfcrypto_module_methods[] = {
 	{ "crypt_des3_ecb",
 	  (PyCFunction) pyfcrypto_crypt_des3_ecb,
 	  METH_VARARGS | METH_KEYWORDS,
-	  "crypt_des3_csb(context, mode, data) -> Bytes\n"
+	  "crypt_des3_ecb(context, mode, data) -> Bytes\n"
 	  "\n"
 	  "De- or encrypts a block of data using DES3-ECB." },
 
@@ -94,7 +95,8 @@ PyMethodDef pyfcrypto_module_methods[] = {
 	  "\n"
 	  "De- or encrypts a block of data using RC4." },
 
-	/* TODO add crypt_serpent_cbc */
+	/* TODO add crypt_serpent_cbc
+	 */
 
 	{ "crypt_serpent_ecb",
 	  (PyCFunction) pyfcrypto_crypt_serpent_ecb,

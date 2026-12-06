@@ -25,6 +25,7 @@
 #include <types.h>
 
 #include "libfcrypto_definitions.h"
+#include "libfcrypto_libcerror.h"
 #include "libfcrypto_serpent_context.h"
 
 /* Serpent
@@ -59,24 +60,24 @@
 	value1 ^= expanded_key_values[ expanded_key_index + 1 ]; \
 	value2 ^= expanded_key_values[ expanded_key_index + 2 ]; \
 	\
-	value3 ^= expanded_key_values[ expanded_key_index + 3 ];	 \
+	value3 ^= expanded_key_values[ expanded_key_index + 3 ]; \
 	value0 = byte_stream_bit_rotate_right_32bit( value0, 5 ); \
 	value2 = byte_stream_bit_rotate_right_32bit( value2, 22 ); \
 	\
-	value4 =  value1; \
+	value4 = value1; \
 	value2 ^= value3; \
 	value0 ^= value3; \
 	\
 	value4 <<= 7; \
 	value0 ^= value1; \
-	value1 = byte_stream_bit_rotate_right_32bit( value1, 1 ); 	\
+	value1 = byte_stream_bit_rotate_right_32bit( value1, 1 ); \
 	value2 ^= value4; \
 	value3 = byte_stream_bit_rotate_right_32bit( value3, 7 ); \
 	value4 = value0 << 3; \
 	\
 	value1 ^= value0; \
 	value3 ^= value4; \
-	value0 = byte_stream_bit_rotate_right_32bit( value0, 13 );	\
+	value0 = byte_stream_bit_rotate_right_32bit( value0, 13 ); \
 	value1 ^= value2; \
 	value3 ^= value2; \
 	value2 = byte_stream_bit_rotate_right_32bit( value2, 3 );
@@ -140,7 +141,7 @@
 	value1 |= value2;
 
 #define libfcrypto_serpent_calculate_forward_substitution3( value0, value1, value2, value3, value4 ) \
-	value4 	= value1; \
+	value4  = value1; \
 	value1 ^= value3; \
 	value3 |= value0; \
 	value4 &= value0; \
@@ -397,13 +398,13 @@
 	value4 &= value0; \
 	value4 ^= value2;
 
-#define GOLDEN_RATIO_FRACTION	0x9e3779b9UL
+#define LIBFCRYPTO_SERPENT_GOLDEN_RATIO_FRACTION	0x9e3779b9UL
 
 #define libfcrypto_serpent_calculate_expanded_key( expanded_key_values, expanded_key_index, value0, value1, value2, value3 ) \
 	value1 ^= value3; \
 	value1 ^= value2; \
 	value1 ^= value0; \
-	value1 ^= GOLDEN_RATIO_FRACTION ^ expanded_key_index; \
+	value1 ^= LIBFCRYPTO_SERPENT_GOLDEN_RATIO_FRACTION ^ expanded_key_index; \
 	value1 = byte_stream_bit_rotate_left_32bit( value1, 11 ); \
 	expanded_key_values[ expanded_key_index ] = value1;
 
@@ -604,7 +605,7 @@ int libfcrypto_serpent_context_initialize(
 		 "%s: unable to create context.",
 		 function );
 
-		goto on_error;
+		return( -1 );
 	}
 	if( memory_set(
 	     internal_context,
@@ -618,19 +619,14 @@ int libfcrypto_serpent_context_initialize(
 		 "%s: unable to clear context.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_context );
+
+		return( -1 );
 	}
 	*context = (libfcrypto_serpent_context_t *) internal_context;
 
 	return( 1 );
-
-on_error:
-	if( internal_context != NULL )
-	{
-		memory_free(
-		 internal_context );
-	}
-	return( -1 );
 }
 
 /* Frees a context
@@ -743,7 +739,7 @@ int libfcrypto_serpent_context_set_key(
 	if( memory_set(
 	     key_data,
 	     0,
-	     32  ) == NULL )
+	     32 ) == NULL )
 	{
 		libcerror_error_set(
 		 error,
@@ -1891,7 +1887,7 @@ int libfcrypto_internal_serpent_context_decrypt_block(
      size_t input_data_size,
      uint8_t *output_data,
      size_t output_data_size,
-     libcerror_error_t **error  )
+     libcerror_error_t **error )
 {
 	static char *function = "libfcrypto_internal_serpent_context_decrypt_block";
 	uint32_t value0       = 0;
@@ -2306,7 +2302,7 @@ int libfcrypto_serpent_crypt_cbc(
 	uint8_t block_data[ 16 ];
 	uint8_t internal_initialization_vector[ 16 ];
 
-	static char *function = "libfcrypto_serpent_context_crypt_cbc";
+	static char *function = "libfcrypto_serpent_crypt_cbc";
 	size_t data_offset    = 0;
 
 #if !defined( LIBFCRYPTO_UNFOLLED_LOOPS )
@@ -2449,7 +2445,8 @@ int libfcrypto_serpent_crypt_cbc(
 			{
 				block_data[ block_index ] = input_data[ data_offset++ ] ^ internal_initialization_vector[ block_index ];
 			}
-#endif
+#endif /* defined( LIBFCRYPTO_UNFOLLED_LOOPS ) */
+
 			data_offset -= 16;
 
 			if( libfcrypto_internal_serpent_context_encrypt_block(
@@ -2527,7 +2524,8 @@ int libfcrypto_serpent_crypt_cbc(
 			{
 				output_data[ data_offset++ ] ^= internal_initialization_vector[ block_index ];
 			}
-#endif
+#endif /* defined( LIBFCRYPTO_UNFOLLED_LOOPS ) */
+
 			data_offset -= 16;
 
 			if( memory_copy(
@@ -2604,7 +2602,7 @@ int libfcrypto_serpent_crypt_ecb(
      size_t output_data_size,
      libcerror_error_t **error )
 {
-	static char *function = "libfcrypto_serpent_context_crypt_ecb";
+	static char *function = "libfcrypto_serpent_crypt_ecb";
 	size_t data_offset    = 0;
 
 	if( context == NULL )

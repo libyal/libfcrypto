@@ -18,10 +18,10 @@ DPKG_FILES = \
 	dpkg/compat \
 	dpkg/control \
 	dpkg/copyright \
-	dpkg/rules \
 	dpkg/libfcrypto-dev.install \
-	dpkg/libfcrypto.install \
 	dpkg/libfcrypto-python3.install \
+	dpkg/libfcrypto.install \
+	dpkg/rules \
 	dpkg/source/format
 
 GETTEXT_FILES = \
@@ -53,9 +53,9 @@ DISTCLEANFILES = \
 	config.log \
 	libfcrypto.pc \
 	libfcrypto.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

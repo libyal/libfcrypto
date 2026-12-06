@@ -14,9 +14,9 @@ make check-build > /dev/null
 make check $@
 RESULT=$?
 
-if [ ${RESULT} -ne 0 ]
+if [ "${RESULT}" -ne 0 ]
 then
     find . -name \*.log -path \*.dir/\*/\*.log -print -exec cat {} \;
 fi
-exit ${RESULT}
+exit "${RESULT}"
 

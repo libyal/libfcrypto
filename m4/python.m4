@@ -20,8 +20,9 @@ AC_DEFUN([AX_PROG_PYTHON],
       [PYTHON_PLATFORM],
       [$ax_prog_python_platform])
     ],
-    [AC_MSG_ERROR(
-      [Unable to find python])
+    [AC_MSG_FAILURE(
+      [Unable to find python],
+      [1])
     ])
   AC_SUBST(
     [PYTHON],
@@ -45,8 +46,9 @@ AC_DEFUN([AX_PROG_PYTHON_CONFIG],
     ])
   AS_IF(
     [test "x${PYTHON_CONFIG}" = x],
-    [AC_MSG_ERROR(
-      [Unable to find python-config])
+    [AC_MSG_FAILURE(
+      [Unable to find python-config],
+      [1])
     ])
   AC_SUBST(
     [PYTHON_CONFIG],
@@ -104,7 +106,7 @@ AC_DEFUN([AX_PYTHON_CHECK],
       [ac_cv_header_python_h=no])
 
     CPPFLAGS="${BACKUP_CPPFLAGS}"
-  ])
+    ])
 
   AS_IF(
     [test "x${ac_cv_header_python_h}" != xyes],
@@ -210,15 +212,15 @@ AC_DEFUN([AX_PYTHON_CHECK_ENABLE],
     [test "x${ac_cv_enable_python}" != xno],
     [AX_PYTHON_CHECK
 
-    dnl TODO: add check to catch mismatch Python runtime used in tests and module version])
+    dnl TODO: add check to catch mismatch Python runtime used in tests and module version
+    ])
 
   AM_CONDITIONAL(
-    HAVE_PYTHON,
+    [HAVE_PYTHON],
     [test "x${ac_cv_enable_python}" != xno])
 
   AM_CONDITIONAL(
-    HAVE_PYTHON_TESTS,
+    [HAVE_PYTHON_TESTS],
     [test "x${ac_cv_enable_python}" != xno])
   ])
-])
 

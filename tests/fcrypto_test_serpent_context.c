@@ -34,6 +34,8 @@
 #include "fcrypto_test_memory.h"
 #include "fcrypto_test_unused.h"
 
+#include "../libfcrypto/libfcrypto_serpent_context.h"
+
 /* Tests the libfcrypto_serpent_context_initialize function
  * Returns 1 if successful or 0 if not
  */
@@ -46,7 +48,9 @@ int fcrypto_test_serpent_context_initialize(
 
 #if defined( HAVE_FCRYPTO_TEST_MEMORY )
 	int number_of_malloc_fail_tests               = 1;
+#if defined( OPTIMIZATION_DISABLED )
 	int number_of_memset_fail_tests               = 1;
+#endif
 	int test_number                               = 0;
 #endif
 
@@ -168,6 +172,7 @@ int fcrypto_test_serpent_context_initialize(
 			 &error );
 		}
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
@@ -210,6 +215,8 @@ int fcrypto_test_serpent_context_initialize(
 			 &error );
 		}
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
 #endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) */
 
 	return( 1 );
@@ -235,12 +242,12 @@ on_error:
 int fcrypto_test_serpent_context_free(
      void )
 {
-#if defined( HAVE_FCRYPTO_TEST_MEMORY )
-	libfcrypto_serpent_context_t *serpent_context = NULL;
-#endif
-
 	libcerror_error_t *error                      = NULL;
 	int result                                    = 0;
+
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	libfcrypto_serpent_context_t *serpent_context = NULL;
+#endif
 
 	/* Test error cases
 	 */
@@ -260,7 +267,7 @@ int fcrypto_test_serpent_context_free(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_FCRYPTO_TEST_MEMORY )
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 	/* Initialize test
 	 */
 	result = libfcrypto_serpent_context_initialize(
@@ -325,7 +332,7 @@ int fcrypto_test_serpent_context_free(
 	 "error",
 	 error );
 
-#endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) */
+#endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 	return( 1 );
 
@@ -335,7 +342,7 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
-#if defined( HAVE_FCRYPTO_TEST_MEMORY )
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 	if( serpent_context != NULL )
 	{
 		libfcrypto_serpent_context_free(
@@ -352,12 +359,21 @@ on_error:
 int fcrypto_test_serpent_context_set_key(
      void )
 {
-	uint8_t key[ 16 ] = {
-	    0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	uint8_t key[ 32 ] = {
+		0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
 	libcerror_error_t *error                      = NULL;
 	libfcrypto_serpent_context_t *serpent_context = NULL;
 	int result                                    = 0;
+
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	int number_of_memset_fail_tests               = 2;
+	int test_number                               = 0;
+#if defined( HAVE_NO_BUILTIN_MEMCPY )
+	int number_of_memcpy_fail_tests               = 1;
+#endif
+#endif
 
 	/* Initialize test
 	 */
@@ -378,12 +394,42 @@ int fcrypto_test_serpent_context_set_key(
 	 "error",
 	 error );
 
-	/* Test regular case
+	/* Test regular cases
 	 */
 	result = libfcrypto_serpent_context_set_key(
 	          serpent_context,
 	          key,
 	          128,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcrypto_serpent_context_set_key(
+	          serpent_context,
+	          key,
+	          192,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcrypto_serpent_context_set_key(
+	          serpent_context,
+	          key,
+	          256,
 	          &error );
 
 	FCRYPTO_TEST_ASSERT_EQUAL_INT(
@@ -451,6 +497,1149 @@ int fcrypto_test_serpent_context_set_key(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_serpent_context_set_key with memset failing
+		 */
+		fcrypto_test_memset_attempts_before_fail = test_number;
+
+		result = libfcrypto_serpent_context_set_key(
+		          serpent_context,
+		          key,
+		          128,
+		          &error );
+
+		if( fcrypto_test_memset_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( HAVE_NO_BUILTIN_MEMCPY )
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_serpent_context_set_key with memcpy failing
+		 */
+		fcrypto_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfcrypto_serpent_context_set_key(
+		          serpent_context,
+		          key,
+		          128,
+		          &error );
+
+		if( fcrypto_test_memcpy_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
+#endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
+	/* Clean up
+	 */
+	result = libfcrypto_serpent_context_free(
+	          &serpent_context,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "serpent_context",
+	 serpent_context );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( serpent_context != NULL )
+	{
+		libfcrypto_serpent_context_free(
+		 &serpent_context,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT )
+
+/* Tests the libfcrypto_internal_serpent_context_encrypt_block function
+ * Returns 1 if successful or 0 if not
+ */
+int fcrypto_test_serpent_context_encrypt_block(
+     void )
+{
+	uint8_t key[ 16 ] = {
+		0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t unencrypted_data[ 16 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t encrypted_data[ 16 ] = {
+		0x26, 0x4e, 0x54, 0x81, 0xef, 0xf4, 0x2a, 0x46, 0x06, 0xab, 0xda, 0x06, 0xc0, 0xbf, 0xda, 0x3d };
+
+	uint8_t output_data[ 16 ];
+
+	libcerror_error_t *error                      = NULL;
+	libfcrypto_serpent_context_t *serpent_context = NULL;
+	int result                                    = 0;
+
+	/* Initialize test
+	 */
+	result = libfcrypto_serpent_context_initialize(
+	          &serpent_context,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "serpent_context",
+	 serpent_context );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcrypto_serpent_context_set_key(
+	          serpent_context,
+	          key,
+	          128,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          unencrypted_data,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          output_data,
+	          encrypted_data,
+	          16 );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          NULL,
+	          unencrypted_data,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          NULL,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          unencrypted_data,
+	          8,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          unencrypted_data,
+	          (size_t) SSIZE_MAX + 1,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          unencrypted_data,
+	          16,
+	          NULL,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          unencrypted_data,
+	          16,
+	          output_data,
+	          8,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_encrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          unencrypted_data,
+	          16,
+	          output_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfcrypto_serpent_context_free(
+	          &serpent_context,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "serpent_context",
+	 serpent_context );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( serpent_context != NULL )
+	{
+		libfcrypto_serpent_context_free(
+		 &serpent_context,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfcrypto_internal_serpent_context_decrypt_block function
+ * Returns 1 if successful or 0 if not
+ */
+int fcrypto_test_serpent_context_decrypt_block(
+     void )
+{
+	uint8_t key[ 16 ] = {
+		0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t unencrypted_data[ 16 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t encrypted_data[ 16 ] = {
+		0x26, 0x4e, 0x54, 0x81, 0xef, 0xf4, 0x2a, 0x46, 0x06, 0xab, 0xda, 0x06, 0xc0, 0xbf, 0xda, 0x3d };
+
+	uint8_t output_data[ 16 ];
+
+	libcerror_error_t *error                      = NULL;
+	libfcrypto_serpent_context_t *serpent_context = NULL;
+	int result                                    = 0;
+
+	/* Initialize test
+	 */
+	result = libfcrypto_serpent_context_initialize(
+	          &serpent_context,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "serpent_context",
+	 serpent_context );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcrypto_serpent_context_set_key(
+	          serpent_context,
+	          key,
+	          128,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          encrypted_data,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          output_data,
+	          unencrypted_data,
+	          16 );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          NULL,
+	          encrypted_data,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          NULL,
+	          16,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          encrypted_data,
+	          8,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          encrypted_data,
+	          (size_t) SSIZE_MAX + 1,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          encrypted_data,
+	          16,
+	          NULL,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          encrypted_data,
+	          16,
+	          output_data,
+	          8,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_internal_serpent_context_decrypt_block(
+	          (libfcrypto_internal_serpent_context_t *) serpent_context,
+	          encrypted_data,
+	          16,
+	          output_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfcrypto_serpent_context_free(
+	          &serpent_context,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "serpent_context",
+	 serpent_context );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( serpent_context != NULL )
+	{
+		libfcrypto_serpent_context_free(
+		 &serpent_context,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
+
+/* Tests the libfcrypto_serpent_crypt_cbc function
+ * Returns 1 if successful or 0 if not
+ */
+int fcrypto_test_serpent_crypt_cbc(
+     void )
+{
+	uint8_t key[ 16 ] = {
+		0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t unencrypted_data[ 32 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x26, 0x4e, 0x54, 0x81, 0xef, 0xf4, 0x2a, 0x46, 0x06, 0xab, 0xda, 0x06, 0xc0, 0xbf, 0xda, 0x3d };
+
+	uint8_t expected_encrypted_data[ 32 ] = {
+		0x26, 0x4e, 0x54, 0x81, 0xef, 0xf4, 0x2a, 0x46, 0x06, 0xab, 0xda, 0x06, 0xc0, 0xbf, 0xda, 0x3d,
+		0x26, 0x4e, 0x54, 0x81, 0xef, 0xf4, 0x2a, 0x46, 0x06, 0xab, 0xda, 0x06, 0xc0, 0xbf, 0xda, 0x3d };
+
+	uint8_t initialization_vector[ 16 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t output_data[ 32 ];
+
+	libcerror_error_t *error                      = NULL;
+	libfcrypto_serpent_context_t *serpent_context = NULL;
+	int result                                    = 0;
+
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	int number_of_memset_fail_tests               = 2;
+	int test_number                               = 0;
+#if defined( HAVE_NO_BUILTIN_MEMCPY )
+	int number_of_memcpy_fail_tests               = 2;
+#endif
+#endif
+
+	/* Initialize test
+	 */
+	result = libfcrypto_serpent_context_initialize(
+	          &serpent_context,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "serpent_context",
+	 serpent_context );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcrypto_serpent_context_set_key(
+	          serpent_context,
+	          key,
+	          128,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test encrypting a buffer of data
+	 */
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_ENCRYPT,
+	          initialization_vector,
+	          16,
+	          unencrypted_data,
+	          32,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          output_data,
+	          expected_encrypted_data,
+	          32 );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test decrypting a buffer of data
+	 */
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          32,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          output_data,
+	          unencrypted_data,
+	          32 );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	result = libfcrypto_serpent_crypt_cbc(
+	          NULL,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          32,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          -1,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          32,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          NULL,
+	          16,
+	          expected_encrypted_data,
+	          32,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          8,
+	          expected_encrypted_data,
+	          32,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          NULL,
+	          32,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          (size_t) SSIZE_MAX + 1,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          8,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          0,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          32,
+	          NULL,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          32,
+	          output_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_cbc(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          16,
+	          expected_encrypted_data,
+	          32,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_NO_BUILTIN_MEMCPY )
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_serpent_crypt_cbc encrypt with memcpy failing
+		 */
+		fcrypto_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfcrypto_serpent_crypt_cbc(
+		          serpent_context,
+		          LIBFCRYPTO_SERPENT_CRYPT_MODE_ENCRYPT,
+		          initialization_vector,
+		          16,
+		          unencrypted_data,
+		          32,
+		          output_data,
+		          32,
+		          &error );
+
+		if( fcrypto_test_memcpy_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_serpent_crypt_cbc decrypt with memcpy failing
+		 */
+		fcrypto_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfcrypto_serpent_crypt_cbc(
+		          serpent_context,
+		          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+		          initialization_vector,
+		          16,
+		          expected_encrypted_data,
+		          32,
+		          output_data,
+		          32,
+		          &error );
+
+		if( fcrypto_test_memcpy_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_serpent_crypt_cbc with memset failing
+		 */
+		fcrypto_test_memset_attempts_before_fail = test_number;
+
+		result = libfcrypto_serpent_crypt_cbc(
+		          serpent_context,
+		          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+		          initialization_vector,
+		          16,
+		          expected_encrypted_data,
+		          32,
+		          output_data,
+		          32,
+		          &error );
+
+		if( fcrypto_test_memset_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
 	/* Clean up
 	 */
 	result = libfcrypto_serpent_context_free(
@@ -496,7 +1685,12 @@ int fcrypto_test_serpent_crypt_ecb(
 	uint8_t key[ 16 ] = {
 		0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-	uint8_t input_data[ 16 ];
+	uint8_t unencrypted_data[ 16 ] = {
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t encrypted_data[ 16 ] = {
+		0x26, 0x4e, 0x54, 0x81, 0xef, 0xf4, 0x2a, 0x46, 0x06, 0xab, 0xda, 0x06, 0xc0, 0xbf, 0xda, 0x3d };
+
 	uint8_t output_data[ 16 ];
 
 	libcerror_error_t *error                      = NULL;
@@ -542,7 +1736,7 @@ int fcrypto_test_serpent_crypt_ecb(
 	result = libfcrypto_serpent_crypt_ecb(
 	          serpent_context,
 	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
-	          input_data,
+	          encrypted_data,
 	          16,
 	          output_data,
 	          16,
@@ -556,13 +1750,23 @@ int fcrypto_test_serpent_crypt_ecb(
 	FCRYPTO_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	result = memory_compare(
+	          output_data,
+	          unencrypted_data,
+	          16 );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	/* Test encrypting a buffer of data
 	 */
 	result = libfcrypto_serpent_crypt_ecb(
 	          serpent_context,
 	          LIBFCRYPTO_SERPENT_CRYPT_MODE_ENCRYPT,
-	          input_data,
+	          unencrypted_data,
 	          16,
 	          output_data,
 	          16,
@@ -577,12 +1781,22 @@ int fcrypto_test_serpent_crypt_ecb(
 	 "error",
 	 error );
 
+	result = memory_compare(
+	          output_data,
+	          encrypted_data,
+	          16 );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	/* Test error cases
 	 */
 	result = libfcrypto_serpent_crypt_ecb(
 	          NULL,
 	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
-	          input_data,
+	          encrypted_data,
 	          16,
 	          output_data,
 	          16,
@@ -603,7 +1817,7 @@ int fcrypto_test_serpent_crypt_ecb(
 	result = libfcrypto_serpent_crypt_ecb(
 	          serpent_context,
 	          -1,
-	          input_data,
+	          encrypted_data,
 	          16,
 	          output_data,
 	          16,
@@ -645,7 +1859,7 @@ int fcrypto_test_serpent_crypt_ecb(
 	result = libfcrypto_serpent_crypt_ecb(
 	          serpent_context,
 	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
-	          input_data,
+	          encrypted_data,
 	          (size_t) SSIZE_MAX + 1,
 	          output_data,
 	          16,
@@ -666,7 +1880,49 @@ int fcrypto_test_serpent_crypt_ecb(
 	result = libfcrypto_serpent_crypt_ecb(
 	          serpent_context,
 	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
-	          input_data,
+	          encrypted_data,
+	          8,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_ecb(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          encrypted_data,
+	          0,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_ecb(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          encrypted_data,
 	          16,
 	          NULL,
 	          16,
@@ -687,10 +1943,31 @@ int fcrypto_test_serpent_crypt_ecb(
 	result = libfcrypto_serpent_crypt_ecb(
 	          serpent_context,
 	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
-	          input_data,
+	          encrypted_data,
 	          16,
 	          output_data,
 	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_serpent_crypt_ecb(
+	          serpent_context,
+	          LIBFCRYPTO_SERPENT_CRYPT_MODE_DECRYPT,
+	          encrypted_data,
+	          16,
+	          output_data,
+	          8,
 	          &error );
 
 	FCRYPTO_TEST_ASSERT_EQUAL_INT(
@@ -971,10 +2248,13 @@ int fcrypto_test_serpent_crypt_ecb_nessie_128bit(
 	     test_index < 2;
 	     test_index++ )
 	{
-		memory_set(
-		 input_data,
-		 0,
-		 sizeof( uint8_t ) * 16 );
+		if( memory_set(
+		     input_data,
+		     0,
+		     sizeof( uint8_t ) * 16 ) == NULL )
+		{
+			return( 0 );
+		}
 
 		result = fcrypto_test_serpent_crypt_ecb_with_nessie_test_vector(
 		          keys[ test_index ],
@@ -1024,13 +2304,19 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT )
 
-	/* TODO add tests for libfcrypto_internal_serpent_context_encrypt_block */
+	FCRYPTO_TEST_RUN(
+	 "libfcrypto_internal_serpent_context_encrypt_block",
+	 fcrypto_test_serpent_context_encrypt_block );
 
-	/* TODO add tests for libfcrypto_internal_serpent_context_decrypt_block */
+	FCRYPTO_TEST_RUN(
+	 "libfcrypto_internal_serpent_context_decrypt_block",
+	 fcrypto_test_serpent_context_decrypt_block );
 
-#endif /* if defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
 
-	/* TODO add tests for libfcrypto_serpent_crypt_cbc */
+	FCRYPTO_TEST_RUN(
+	 "libfcrypto_serpent_crypt_cbc",
+	 fcrypto_test_serpent_crypt_cbc );
 
 	FCRYPTO_TEST_RUN(
 	 "libfcrypto_serpent_crypt_ecb",

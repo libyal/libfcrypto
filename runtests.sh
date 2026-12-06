@@ -81,23 +81,23 @@ run_configure_make_check_with_asan()
     fi
     CONFIGURE_OPTIONS="--enable-asan"
 
-    if [ ${HAVE_ENABLE_WIDE_CHARACTER_TYPE} -eq 0 ]
+    if [ "${HAVE_ENABLE_WIDE_CHARACTER_TYPE}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --enable-wide-character-type"
     fi
-    if [ ${HAVE_WITH_BZIP2} -eq 0 ]
+    if [ "${HAVE_WITH_BZIP2}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-bzip2=no"
     fi
-    if [ ${HAVE_WITH_LZMA} -eq 0 ]
+    if [ "${HAVE_WITH_LZMA}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-lzma=no"
     fi
-    if [ ${HAVE_WITH_OPENSSL} -eq 0 ]
+    if [ "${HAVE_WITH_OPENSSL}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-openssl=no"
     fi
-    if [ ${HAVE_WITH_ZLIB} -eq 0 ]
+    if [ "${HAVE_WITH_ZLIB}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-zlib=no"
     fi
@@ -117,23 +117,23 @@ run_configure_make_check_with_code_coverage()
 {
     CONFIGURE_OPTIONS="--disable-shared --enable-code-coverage"
 
-    if [ ${HAVE_ENABLE_WIDE_CHARACTER_TYPE} -eq 0 ]
+    if [ "${HAVE_ENABLE_WIDE_CHARACTER_TYPE}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --enable-wide-character-type"
     fi
-    if [ ${HAVE_WITH_BZIP2} -eq 0 ]
+    if [ "${HAVE_WITH_BZIP2}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-bzip2=no"
     fi
-    if [ ${HAVE_WITH_LZMA} -eq 0 ]
+    if [ "${HAVE_WITH_LZMA}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-lzma=no"
     fi
-    if [ ${HAVE_WITH_OPENSSL} -eq 0 ]
+    if [ "${HAVE_WITH_OPENSSL}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-openssl=no"
     fi
-    if [ ${HAVE_WITH_ZLIB} -eq 0 ]
+    if [ "${HAVE_WITH_ZLIB}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-zlib=no"
     fi
@@ -159,27 +159,27 @@ run_configure_make_check_with_ubsan()
     fi
     CONFIGURE_OPTIONS="--enable-ubsan"
 
-    if [ ${HAVE_ENABLE_WIDE_CHARACTER_TYPE} -eq 0 ]
+    if [ "${HAVE_ENABLE_WIDE_CHARACTER_TYPE}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --enable-wide-character-type"
     fi
-    if [ ${HAVE_WITH_BZIP2} -eq 0 ]
+    if [ "${HAVE_WITH_BZIP2}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-bzip2=no"
     fi
-    if [ ${HAVE_WITH_LZMA} -eq 0 ]
+    if [ "${HAVE_WITH_LZMA}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-lzma=no"
     fi
-    if [ ${HAVE_WITH_OPENSSL} -eq 0 ]
+    if [ "${HAVE_WITH_OPENSSL}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-openssl=no"
     fi
-    if [ ${HAVE_WITH_ZLIB} -eq 0 ]
+    if [ "${HAVE_WITH_ZLIB}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-zlib=no"
     fi
-    if [ ${HAVE_ENABLE_PYTHON} -eq 0 ] && [ -n "${PYTHON_CONFIG}" ]
+    if [ "${HAVE_ENABLE_PYTHON}" -eq 0 ] && [ -n "${PYTHON_CONFIG}" ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --enable-python"
     fi
@@ -202,27 +202,27 @@ run_configure_make_check_static_executables()
 {
     CONFIGURE_OPTIONS="--enable-static-executables"
 
-    if [ ${HAVE_ENABLE_MULTI_THREADING_SUPPORT} -eq 0 ]
+    if [ "${HAVE_ENABLE_MULTI_THREADING_SUPPORT}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --disable-multi-threading-support"
     fi
-    if [ ${HAVE_WITH_BZIP2} -eq 0 ]
+    if [ "${HAVE_WITH_BZIP2}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-bzip2=no"
     fi
-    if [ ${HAVE_WITH_LIBFUSE} -eq 0 ]
+    if [ "${HAVE_WITH_LIBFUSE}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-libfuse=no"
     fi
-    if [ ${HAVE_WITH_LZMA} -eq 0 ]
+    if [ "${HAVE_WITH_LZMA}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-lzma=no"
     fi
-    if [ ${HAVE_WITH_OPENSSL} -eq 0 ]
+    if [ "${HAVE_WITH_OPENSSL}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-openssl=no"
     fi
-    if [ ${HAVE_WITH_ZLIB} -eq 0 ]
+    if [ "${HAVE_WITH_ZLIB}" -eq 0 ]
     then
         CONFIGURE_OPTIONS="${CONFIGURE_OPTIONS} --with-zlib=no"
     fi
@@ -250,22 +250,22 @@ MAKE_CHECK_OPTIONS="-j${NUMBER_OF_JOBS} --no-print-directory --quiet TESTSUITEFL
 echo -e "\033[1mTesting without options.\033[0m"
 run_configure_make_check
 
-if [ ${HAVE_ENABLE_VERBOSE_OUTPUT} -eq 0 ] && [ ${HAVE_ENABLE_DEBUG_OUTPUT} -eq 0 ]
+if [ "${HAVE_ENABLE_VERBOSE_OUTPUT}" -eq 0 ] && [ "${HAVE_ENABLE_DEBUG_OUTPUT}" -eq 0 ]
 then
     echo -e "\033[1mTesting with verbose and debug output.\033[0m"
     run_configure_make_check "--enable-verbose-output --enable-debug-output"
 fi
-if [ ${HAVE_WITH_PTHREAD} -eq 0 ] && [ "${PROJECT_NAME}" != "libcthreads" ]
+if [ "${HAVE_WITH_PTHREAD}" -eq 0 ] && [ "${PROJECT_NAME}" != "libcthreads" ]
 then
     echo -e "\033[1mTesting with without multi-threading support.\033[0m"
     run_configure_make_check "--with-pthread=no"
 fi
-if [ ${HAVE_WITH_ZLIB} -eq 0 ]
+if [ "${HAVE_WITH_ZLIB}" -eq 0 ]
 then
     echo -e "\033[1mTesting without zlib support.\033[0m"
     run_configure_make_check "--with-zlib=no"
 fi
-if [ ${HAVE_WITH_OPENSSL} -eq 0 ]
+if [ "${HAVE_WITH_OPENSSL}" -eq 0 ]
 then
     echo -e "\033[1mTesting without OpenSSL support.\033[0m"
     run_configure_make_check "--with-openssl=no"
@@ -276,12 +276,12 @@ then
     echo -e "\033[1mTesting with OpenSSL EVP support.\033[0m"
     run_configure_make_check "--enable-openssl-evp-cipher --enable-openssl-evp-md"
 fi
-if [ ${HAVE_ENABLE_PYTHON} -eq 0 ] && [ -n "${PYTHON_CONFIG}" ]
+if [ "${HAVE_ENABLE_PYTHON}" -eq 0 ] && [ -n "${PYTHON_CONFIG}" ]
 then
     echo -e "\033[1mTesting with Python support.\033[0m"
     run_configure_make_check_python "--enable-python"
 fi
-if [ ${HAVE_ENABLE_STATIC_EXECUTABLES} -eq 0 ]
+if [ "${HAVE_ENABLE_STATIC_EXECUTABLES}" -eq 0 ]
 then
     echo -e "\033[1mTesting with static executables.\033[0m"
     run_configure_make_check_static_executables

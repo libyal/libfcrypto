@@ -40,17 +40,17 @@ typedef struct fcrypto_test_blowfish_test_vector fcrypto_test_blowfish_test_vect
 
 struct fcrypto_test_blowfish_test_vector
 {
-        /* The key
-         */
-        uint8_t key[ 8 ];
+	/* The key
+	 */
+	uint8_t key[ 8 ];
 
-        /* The unencrypted data
-         */
-        uint8_t unencrypted_data[ 8 ];
+	/* The unencrypted data
+	 */
+	uint8_t unencrypted_data[ 8 ];
 
-        /* The encrypted data
-         */
-        uint8_t encrypted_data[ 8 ];
+	/* The encrypted data
+	 */
+	uint8_t encrypted_data[ 8 ];
 };
 
 #define FCRYPTO_TEST_BLOWFISH_NUMBER_OF_TEST_VECTORS	34
@@ -172,7 +172,9 @@ int fcrypto_test_blowfish_context_initialize(
 
 #if defined( HAVE_FCRYPTO_TEST_MEMORY )
 	int number_of_malloc_fail_tests                 = 1;
+#if defined( OPTIMIZATION_DISABLED )
 	int number_of_memset_fail_tests                 = 1;
+#endif
 	int test_number                                 = 0;
 #endif
 
@@ -294,6 +296,7 @@ int fcrypto_test_blowfish_context_initialize(
 			 &error );
 		}
 	}
+#if defined( OPTIMIZATION_DISABLED )
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
@@ -336,6 +339,8 @@ int fcrypto_test_blowfish_context_initialize(
 			 &error );
 		}
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
 #endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) */
 
 	return( 1 );
@@ -361,12 +366,12 @@ on_error:
 int fcrypto_test_blowfish_context_free(
      void )
 {
-#if defined( HAVE_FCRYPTO_TEST_MEMORY )
-	libfcrypto_blowfish_context_t *blowfish_context = NULL;
-#endif
-
 	libcerror_error_t *error                        = NULL;
 	int result                                      = 0;
+
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	libfcrypto_blowfish_context_t *blowfish_context = NULL;
+#endif
 
 	/* Test error cases
 	 */
@@ -386,7 +391,7 @@ int fcrypto_test_blowfish_context_free(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_FCRYPTO_TEST_MEMORY )
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 	/* Initialize test
 	 */
 	result = libfcrypto_blowfish_context_initialize(
@@ -451,7 +456,7 @@ int fcrypto_test_blowfish_context_free(
 	 "error",
 	 error );
 
-#endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) */
+#endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 	return( 1 );
 
@@ -461,7 +466,7 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
-#if defined( HAVE_FCRYPTO_TEST_MEMORY )
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 	if( blowfish_context != NULL )
 	{
 		libfcrypto_blowfish_context_free(
@@ -484,9 +489,9 @@ int fcrypto_test_blowfish_context_encrypt_values(
 
 	libcerror_error_t *error                        = NULL;
 	libfcrypto_blowfish_context_t *blowfish_context = NULL;
-	int result                                      = 0;
 	uint32_t value_left                             = 0;
 	uint32_t value_right                            = 0;
+	int result                                      = 0;
 
 	/* Initialize test
 	 */
@@ -644,7 +649,7 @@ on_error:
 	return( 0 );
 }
 
-#endif /* if defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
 
 /* Tests the libfcrypto_blowfish_context_set_key function
  * Returns 1 if successful or 0 if not
@@ -1222,7 +1227,7 @@ on_error:
 	return( 0 );
 }
 
-#endif /* if defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
 
 /* Tests the libfcrypto_blowfish_crypt_cbc function
  * Returns 1 if successful or 0 if not
@@ -1234,20 +1239,28 @@ int fcrypto_test_blowfish_crypt_cbc(
 		'T', 'h', 'i', 's', ' ', 'i', 's', ' ', 'a', ' ', 'k', 'e', 'y', '1', '2', '3' };
 
 	uint8_t encrypted_data[ 32 ] = {
-                0x7d, 0x00, 0x99, 0xd2, 0xab, 0x1c, 0xcd, 0x80, 0x79, 0xef, 0x0b, 0x0f, 0xf7, 0x32, 0x52, 0x70,
-                0xbb, 0x5c, 0x68, 0x06, 0xff, 0x07, 0x9a, 0xcf, 0x45, 0x0d, 0x8d, 0x18, 0x90, 0x8e, 0xfe, 0xa3 };
+		0x7d, 0x00, 0x99, 0xd2, 0xab, 0x1c, 0xcd, 0x80, 0x79, 0xef, 0x0b, 0x0f, 0xf7, 0x32, 0x52, 0x70,
+		0xbb, 0x5c, 0x68, 0x06, 0xff, 0x07, 0x9a, 0xcf, 0x45, 0x0d, 0x8d, 0x18, 0x90, 0x8e, 0xfe, 0xa3 };
 
 	uint8_t unencrypted_data[ 32 ] = {
 		'T', 'h', 'i', 's', ' ', 'i', 's', ' ', 's', 'e', 'c', 'r', 'e', 't', ' ', 'e',
 		'n', 'c', 'r', 'y', 'p', 't', 'e', 'd', ' ', 't', 'e', 'x', 't', '!', '!', '!' };
 
-	uint8_t initialization_vector[ 8 ] = { 'T' , 'h' , 'i' , 's' , ' ' , 'I' , 'V' , '!' };
+	uint8_t initialization_vector[ 8 ] = { 'T', 'h', 'i', 's', ' ', 'I', 'V', '!' };
 
 	uint8_t output_data[ 32 ];
 
 	libcerror_error_t *error                        = NULL;
 	libfcrypto_blowfish_context_t *blowfish_context = NULL;
 	int result                                      = 0;
+
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	int number_of_memset_fail_tests                 = 2;
+	int test_number                                 = 0;
+#if defined( HAVE_NO_BUILTIN_MEMCPY )
+	int number_of_memcpy_fail_tests                 = 2;
+#endif
+#endif
 
 	/* Initialize test
 	 */
@@ -1493,6 +1506,52 @@ int fcrypto_test_blowfish_crypt_cbc(
 	          initialization_vector,
 	          8,
 	          encrypted_data,
+	          4,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_blowfish_crypt_cbc(
+	          blowfish_context,
+	          LIBFCRYPTO_BLOWFISH_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          8,
+	          encrypted_data,
+	          0,
+	          output_data,
+	          32,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfcrypto_blowfish_crypt_cbc(
+	          blowfish_context,
+	          LIBFCRYPTO_BLOWFISH_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          8,
+	          encrypted_data,
 	          32,
 	          NULL,
 	          32,
@@ -1532,6 +1591,149 @@ int fcrypto_test_blowfish_crypt_cbc(
 
 	libcerror_error_free(
 	 &error );
+
+	result = libfcrypto_blowfish_crypt_cbc(
+	          blowfish_context,
+	          LIBFCRYPTO_BLOWFISH_CRYPT_MODE_DECRYPT,
+	          initialization_vector,
+	          8,
+	          encrypted_data,
+	          32,
+	          output_data,
+	          16,
+	          &error );
+
+	FCRYPTO_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_NO_BUILTIN_MEMCPY )
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_blowfish_crypt_cbc encrypt with memcpy failing
+		 */
+		fcrypto_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfcrypto_blowfish_crypt_cbc(
+		          blowfish_context,
+		          LIBFCRYPTO_BLOWFISH_CRYPT_MODE_ENCRYPT,
+		          initialization_vector,
+		          8,
+		          unencrypted_data,
+		          32,
+		          output_data,
+		          32,
+		          &error );
+
+		if( fcrypto_test_memcpy_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_blowfish_crypt_cbc decrypt with memcpy failing
+		 */
+		fcrypto_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfcrypto_blowfish_crypt_cbc(
+		          blowfish_context,
+		          LIBFCRYPTO_BLOWFISH_CRYPT_MODE_DECRYPT,
+		          initialization_vector,
+		          8,
+		          encrypted_data,
+		          32,
+		          output_data,
+		          32,
+		          &error );
+
+		if( fcrypto_test_memcpy_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfcrypto_blowfish_crypt_cbc with memset failing
+		 */
+		fcrypto_test_memset_attempts_before_fail = test_number;
+
+		result = libfcrypto_blowfish_crypt_cbc(
+		          blowfish_context,
+		          LIBFCRYPTO_BLOWFISH_CRYPT_MODE_DECRYPT,
+		          initialization_vector,
+		          8,
+		          encrypted_data,
+		          32,
+		          output_data,
+		          32,
+		          &error );
+
+		if( fcrypto_test_memset_attempts_before_fail != -1 )
+		{
+			fcrypto_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			FCRYPTO_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FCRYPTO_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FCRYPTO_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 	/* Clean up
 	 */
@@ -2033,7 +2235,7 @@ int main(
 	 "libfcrypto_internal_blowfish_context_encrypt_values",
 	 fcrypto_test_blowfish_context_encrypt_values );
 
-#endif /* if defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
 
 	FCRYPTO_TEST_RUN(
 	 "libfcrypto_blowfish_context_set_key",
@@ -2049,7 +2251,7 @@ int main(
 	 "libfcrypto_internal_blowfish_context_decrypt_block",
 	 fcrypto_test_blowfish_context_decrypt_block );
 
-#endif /* if defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBFCRYPTO_DLL_IMPORT ) */
 
 	FCRYPTO_TEST_RUN(
 	 "libfcrypto_blowfish_crypt_cbc",

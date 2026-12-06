@@ -27,7 +27,7 @@ import unittest
 import pyfcrypto
 
 
-class BlowfishContextTypeTests(unittest.TestCase):
+class SerpentContextTypeTests(unittest.TestCase):
     """Tests the serpent_context type."""
 
     def test_initialize(self):
@@ -42,6 +42,26 @@ class BlowfishContextTypeTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             serpent_context.set_key(None)
+
+    def test_crypt_serpent_ecb(self):
+        """Tests the crypt_serpent_ecb function."""
+        serpent_context = pyfcrypto.serpent_context()
+        serpent_context.set_key(b"\x80" + (b"\x00" * 15))
+
+        unencrypted_data = b"\x00" * 16
+        expected_encrypted_data = b"&NT\x81\xef\xf4*F\x06\xab\xda\x06\xc0\xbf\xda="
+
+        encrypted_data = pyfcrypto.crypt_serpent_ecb(
+            serpent_context, pyfcrypto.crypt_modes.ENCRYPT, unencrypted_data
+        )
+
+        self.assertEqual(encrypted_data, expected_encrypted_data)
+
+        decrypted_data = pyfcrypto.crypt_serpent_ecb(
+            serpent_context, pyfcrypto.crypt_modes.DECRYPT, encrypted_data
+        )
+
+        self.assertEqual(decrypted_data, unencrypted_data)
 
 
 if __name__ == "__main__":

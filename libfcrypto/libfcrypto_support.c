@@ -22,8 +22,6 @@
 #include <common.h>
 #include <types.h>
 
-#include <stdio.h>
-
 #include "libfcrypto_definitions.h"
 #include "libfcrypto_support.h"
 

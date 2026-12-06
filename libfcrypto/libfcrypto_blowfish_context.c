@@ -342,7 +342,7 @@ int libfcrypto_blowfish_context_initialize(
 		 "%s: unable to create context.",
 		 function );
 
-		goto on_error;
+		return( -1 );
 	}
 	if( memory_set(
 	     internal_context,
@@ -356,19 +356,14 @@ int libfcrypto_blowfish_context_initialize(
 		 "%s: unable to clear context.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_context );
+
+		return( -1 );
 	}
 	*context = (libfcrypto_blowfish_context_t *) internal_context;
 
 	return( 1 );
-
-on_error:
-	if( internal_context != NULL )
-	{
-		memory_free(
-		 internal_context );
-	}
-	return( -1 );
 }
 
 /* Frees a Blowfish context
@@ -428,9 +423,9 @@ int libfcrypto_internal_blowfish_context_encrypt_values(
      libcerror_error_t **error )
 {
 	static char *function     = "libfcrypto_internal_blowfish_context_encrypt_values";
-	uint32_t value_32bit      = 0;
 	uint32_t safe_value_left  = 0;
 	uint32_t safe_value_right = 0;
+	uint32_t value_32bit      = 0;
 	uint8_t byte_value1       = 0;
 	uint8_t byte_value2       = 0;
 	uint8_t byte_value3       = 0;
@@ -567,7 +562,8 @@ int libfcrypto_blowfish_context_set_key(
 	}
 	key_byte_size = key_bit_size / 8;
 
-/* TODO replace iteration by memory_copy */
+	/* TODO replace iteration by memory_copy
+	 */
 	for( sbox_index = 0;
 	     sbox_index < 4;
 	     sbox_index++ )
@@ -641,7 +637,7 @@ int libfcrypto_blowfish_context_set_key(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ENCRYPTION,
 				 LIBCERROR_ENCRYPTION_ERROR_GENERIC,
-				 "%s: unable to encrypt permutation values.",
+				 "%s: unable to encrypt sboxes.",
 				 function );
 
 				goto on_error;
@@ -661,7 +657,7 @@ on_error:
 	memory_set(
 	 internal_context->sboxes,
 	 0,
-	 sizeof( uint8_t ) * 4 * 256 );
+	 sizeof( uint32_t ) * 4 * 256 );
 
 	return( -1 );
 }
@@ -938,7 +934,7 @@ int libfcrypto_blowfish_crypt_cbc(
 	uint8_t block_data[ 8 ];
 	uint8_t internal_initialization_vector[ 8 ];
 
-	static char *function = "libfcrypto_blowfish_context_crypt_cbc";
+	static char *function = "libfcrypto_blowfish_crypt_cbc";
 	size_t data_offset    = 0;
 
 #if !defined( LIBFCRYPTO_UNFOLLED_LOOPS )
@@ -1073,7 +1069,8 @@ int libfcrypto_blowfish_crypt_cbc(
 			{
 				block_data[ block_index ] = input_data[ data_offset++ ] ^ internal_initialization_vector[ block_index ];
 			}
-#endif
+#endif /* defined( LIBFCRYPTO_UNFOLLED_LOOPS ) */
+
 			data_offset -= 8;
 
 			if( libfcrypto_internal_blowfish_context_encrypt_block(
@@ -1143,7 +1140,8 @@ int libfcrypto_blowfish_crypt_cbc(
 			{
 				output_data[ data_offset++ ] ^= internal_initialization_vector[ block_index ];
 			}
-#endif
+#endif /* defined( LIBFCRYPTO_UNFOLLED_LOOPS ) */
+
 			data_offset -= 8;
 
 			if( memory_copy(
@@ -1220,7 +1218,7 @@ int libfcrypto_blowfish_crypt_ecb(
      size_t output_data_size,
      libcerror_error_t **error )
 {
-	static char *function = "libfcrypto_blowfish_context_crypt_ecb";
+	static char *function = "libfcrypto_blowfish_crypt_ecb";
 	size_t data_offset    = 0;
 
 	if( context == NULL )

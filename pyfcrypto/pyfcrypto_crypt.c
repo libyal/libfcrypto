@@ -22,14 +22,15 @@
 #include <common.h>
 #include <types.h>
 
-#if defined( HAVE_STDLIB_H ) || defined( HAVE_WINAPI )
+#if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
 #include "pyfcrypto_blowfish_context.h"
-#include "pyfcrypto_des3_context.h"
 #include "pyfcrypto_crypt.h"
+#include "pyfcrypto_des3_context.h"
 #include "pyfcrypto_error.h"
+#include "pyfcrypto_libcerror.h"
 #include "pyfcrypto_libfcrypto.h"
 #include "pyfcrypto_python.h"
 #include "pyfcrypto_rc4_context.h"
@@ -38,7 +39,7 @@
 
 /* De- or encrypts a block of data using Blowfish-CBC (Cipher Block Chaining)
  * The size of the data must be a multitude of the Blowfish block size (8 byte)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfcrypto_crypt_blowfish_cbc(
            PyObject *self PYFCRYPTO_ATTRIBUTE_UNUSED,
@@ -56,8 +57,8 @@ PyObject *pyfcrypto_crypt_blowfish_cbc(
 	char *initialization_vector_data                         = NULL;
 	char *input_data                                         = NULL;
 	char *output_data                                        = NULL;
-        Py_ssize_t initialization_vector_data_size               = 0;
-        Py_ssize_t input_data_size                               = 0;
+	Py_ssize_t initialization_vector_data_size               = 0;
+	Py_ssize_t input_data_size                               = 0;
 	int mode                                                 = 0;
 	int result                                               = 0;
 
@@ -191,7 +192,7 @@ PyObject *pyfcrypto_crypt_blowfish_cbc(
 
 /* De- or encrypts a block of data using Blowfish-ECB (Electronic CodeBook)
  * The size of the data must be a multitude of the Blowfish block size (8 byte)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfcrypto_crypt_blowfish_ecb(
            PyObject *self PYFCRYPTO_ATTRIBUTE_UNUSED,
@@ -207,7 +208,7 @@ PyObject *pyfcrypto_crypt_blowfish_ecb(
 	char *input_data                                         = NULL;
 	static char *keyword_list[]                              = { "context", "mode", "data", NULL };
 	char *output_data                                        = NULL;
-        Py_ssize_t input_data_size                               = 0;
+	Py_ssize_t input_data_size                               = 0;
 	int mode                                                 = 0;
 	int result                                               = 0;
 
@@ -314,7 +315,7 @@ PyObject *pyfcrypto_crypt_blowfish_ecb(
 }
 
 /* De- or encrypts a block of data using DES3
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfcrypto_crypt_des3(
            PyObject *self PYFCRYPTO_ATTRIBUTE_UNUSED,
@@ -330,7 +331,7 @@ PyObject *pyfcrypto_crypt_des3(
 	char *input_data                                 = NULL;
 	static char *keyword_list[]                      = { "context", "mode", "data", NULL };
 	char *output_data                                = NULL;
-        Py_ssize_t input_data_size                       = 0;
+	Py_ssize_t input_data_size                       = 0;
 	int mode                                         = 0;
 	int result                                       = 0;
 
@@ -445,7 +446,7 @@ PyObject *pyfcrypto_crypt_des3(
 
 /* De- or encrypts a block of data using DES3-CBC (Cipher Block Chaining)
  * The size of the data must be a multitude of the DES3 block size (8 byte)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfcrypto_crypt_des3_cbc(
            PyObject *self PYFCRYPTO_ATTRIBUTE_UNUSED,
@@ -463,8 +464,8 @@ PyObject *pyfcrypto_crypt_des3_cbc(
 	char *initialization_vector_data                 = NULL;
 	char *input_data                                 = NULL;
 	char *output_data                                = NULL;
-        Py_ssize_t initialization_vector_data_size       = 0;
-        Py_ssize_t input_data_size                       = 0;
+	Py_ssize_t initialization_vector_data_size       = 0;
+	Py_ssize_t input_data_size                       = 0;
 	int mode                                         = 0;
 	int result                                       = 0;
 
@@ -597,8 +598,8 @@ PyObject *pyfcrypto_crypt_des3_cbc(
 }
 
 /* De- or encrypts a block of data using DES3-ECB (Electronic CodeBook)
- * The size of the data must be a multitude of the Blowfish block size (8 byte)
- * Returns 1 if successful or -1 on error
+ * The size of the data must be a multitude of the DES3 block size (8 byte)
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfcrypto_crypt_des3_ecb(
            PyObject *self PYFCRYPTO_ATTRIBUTE_UNUSED,
@@ -614,7 +615,7 @@ PyObject *pyfcrypto_crypt_des3_ecb(
 	char *input_data                                 = NULL;
 	static char *keyword_list[]                      = { "context", "mode", "data", NULL };
 	char *output_data                                = NULL;
-        Py_ssize_t input_data_size                       = 0;
+	Py_ssize_t input_data_size                       = 0;
 	int mode                                         = 0;
 	int result                                       = 0;
 
@@ -721,7 +722,7 @@ PyObject *pyfcrypto_crypt_des3_ecb(
 }
 
 /* De- or encrypts a block of data using RC4
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfcrypto_crypt_rc4(
            PyObject *self PYFCRYPTO_ATTRIBUTE_UNUSED,
@@ -737,7 +738,7 @@ PyObject *pyfcrypto_crypt_rc4(
 	char *input_data                               = NULL;
 	static char *keyword_list[]                    = { "context", "data", NULL };
 	char *output_data                              = NULL;
-        Py_ssize_t input_data_size                     = 0;
+	Py_ssize_t input_data_size                     = 0;
 	int result                                     = 0;
 
 	PYFCRYPTO_UNREFERENCED_PARAMETER( self )
@@ -842,7 +843,7 @@ PyObject *pyfcrypto_crypt_rc4(
 
 /* De- or encrypts a block of data using Serpent-ECB (Electronic CodeBook)
  * The size of the data must be a multitude of the Serpent block size (16 byte)
- * Returns 1 if successful or -1 on error
+ * Returns a Python object if successful or NULL on error
  */
 PyObject *pyfcrypto_crypt_serpent_ecb(
            PyObject *self PYFCRYPTO_ATTRIBUTE_UNUSED,
@@ -858,7 +859,7 @@ PyObject *pyfcrypto_crypt_serpent_ecb(
 	char *input_data                                       = NULL;
 	static char *keyword_list[]                            = { "context", "mode", "data", NULL };
 	char *output_data                                      = NULL;
-        Py_ssize_t input_data_size                             = 0;
+	Py_ssize_t input_data_size                             = 0;
 	int mode                                               = 0;
 	int result                                             = 0;
 

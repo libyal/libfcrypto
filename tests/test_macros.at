@@ -1,6 +1,6 @@
 dnl Determines the test prefix based on the package name.
 m4_define([test_prefix],
-  [m4_expand(m4_substr(AT_PACKAGE_NAME, 3))])dnl
+  [m4_expand(m4_substr(AT_PACKAGE_NAME, [3]))])dnl
 
 dnl Includes test inputs
 dnl Arguments:
@@ -13,9 +13,8 @@ dnl Retrieves a values from a test input
 dnl Arguments:
 dnl   test_input
 dnl   value_index
-m4_define([get_test_input_value], [
-  m4_argn([$2], m4_unquote(m4_translit(m4_defn([$1]), [[[]]])))
-])
+m4_define([get_test_input_value],
+  [m4_argn([$2], m4_unquote(m4_translit(m4_defn([$1]), [[[]]])))])
 
 dnl Strips leading whitespace
 dnl Arguments
@@ -48,17 +47,16 @@ m4_define([SETUP_HELPER_FUNCTIONS],
     [run_test_binary],
     [path arguments],
     [Resolves and runs the test binary],
-    [if test -x "$abs_builddir/$[]1"; then
-      BINARY="$abs_builddir/$[]1"
-    elif test -x "$abs_builddir/$[]1.exe"; then
-      # Prevent wine debug messages failing the test.
+    [AS_IF(
+      [test -x "$abs_builddir/$[]1"],
+      [BINARY="$abs_builddir/$[]1"],
+      [test -x "$abs_builddir/$[]1.exe"],
+      [# Prevent wine debug messages failing the test.
       export WINEDEBUG=-all
 
-      BINARY="$abs_builddir/$[]1.exe"
-    else
-      echo "Missing binary: $[]1"
-      exit 127
-    fi
+      BINARY="$abs_builddir/$[]1.exe"],
+      [echo "Missing binary: $[]1"
+      exit 127])
     shift
 
     $BINARY "$[]@"
@@ -70,48 +68,48 @@ m4_define([SETUP_HELPER_FUNCTIONS],
     [Resolves a path of a test file],
     [TEST_FILE="$[]1"
 
-    OSTYPE_LOWER=`echo "$OSTYPE" | tr '[A-Z]' '[a-z]'`
-    case "${OSTYPE_LOWER}" in
-      cygwin*|msys*)
-        if test "${USE_MINGW}" = "yes" || test "${USE_WINAPI}" = "yes"; then
-          if ! test -x ${CYGPATH}; then
-            echo "Missing cygpath"
+    OSTYPE_LOWER=`echo "$OSTYPE" | tr '@<:@A-Z@:>@' '@<:@a-z@:>@'`
+    AS_CASE(
+      ["${OSTYPE_LOWER}"],
+      [cygwin*|msys*],
+      [AS_IF(
+        [test "x${USE_MINGW}" = xyes || test "x${USE_WINAPI}" = xyes],
+        [AS_IF(
+          [! test -x "${CYGPATH}"],
+          [echo "Missing cygpath"
 
-            exit 77
-          fi
-          TEST_FILE=`${CYGPATH} -w "${TEST_FILE}"`
-        fi
-        ;;
+          exit 77])
+        TEST_FILE=`${CYGPATH} -w "${TEST_FILE}"`
+        ])
+      ],
+      [linux-gnu*],
+      [AS_IF(
+        [test "x${USE_MINGW}" = xyes || test "x${USE_WINAPI}" = xyes],
+        [AS_IF(
+          [test -n "${WSL_DISTRO_NAME}" || grep -i "microsoft" /proc/version >/dev/null 2>&1],
+          [echo "Tests with WSL not supported"
 
-      linux-gnu*)
-        if test "${USE_MINGW}" = "yes" || test "${USE_WINAPI}" = "yes"; then
-          if test -n "${WSL_DISTRO_NAME}" || grep -i "microsoft" /proc/version >/dev/null &>2; then
-            echo "Tests with WSL not supported"
+          exit 77])
+        AS_IF(
+          [! test -x "${WINEPATH}"],
+          [echo "Missing winepath"
 
-            exit 77
-          fi
-          if ! test -x ${WINEPATH}; then
-            echo "Missing winepath"
+          exit 77])
+        TEST_FILE=`${WINEPATH} -w "${TEST_FILE}" 2>/dev/null`
+        ])
+      ],
+      [*],
+      [AS_IF(
+        [test "x${USE_MINGW}" = xyes],
+        [echo "Tests with MinGW not supported on ${OSTYPE}"
 
-            exit 77
-          fi
-          TEST_FILE=`${WINEPATH} -w "${TEST_FILE}" 2>/dev/null`
-        fi
-        ;;
+        exit 77])
+      AS_IF(
+        [test "x${USE_WINAPI}" = xyes],
+        [echo "Tests with WINAPI not supported on ${OSTYPE}"
 
-      *)
-        if test "${USE_MINGW}" = "yes"; then
-          echo "Tests with MinGW not supported on ${OSTYPE}"
-
-          exit 77
-        fi
-        if test "${USE_WINAPI}" = "yes"; then
-          echo "Tests with WINAPI not supported on ${OSTYPE}"
-
-          exit 77
-        fi
-        ;;
-    esac
+        exit 77])
+      ])
 
     echo "${TEST_FILE}"
     ])
@@ -154,8 +152,8 @@ m4_define([RUN_TEST_BINARIES_WITH_INPUT],
     [m4_foreach_w(
       [test_input],
       [$3],
-      [m4_define([test_options], m4_normalize(get_test_input_value([test_input], 2)))
-      m4_define([test_file], [_strip(get_test_input_value([test_input], 3))])
+      [m4_define([test_options], m4_normalize(get_test_input_value([test_input], [2])))
+      m4_define([test_file], [_strip(get_test_input_value([test_input], [3]))])
 
       m4_define(
         [test_binary],

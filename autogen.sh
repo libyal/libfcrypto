@@ -43,7 +43,7 @@ then
 else
     echo "Unable to find autotools"
 
-    exit ${EXIT_FAILURE}
+    exit "${EXIT_FAILURE}"
 fi
 
 ACLOCAL="${BINDIR}/aclocal"
@@ -81,13 +81,13 @@ then
     then
         echo "Unable to find: pkg-config"
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
 fi
 
 if [ -x "${AUTORECONF}" ]
 then
-    ${AUTORECONF} --force --install
+    "${AUTORECONF}" --force --install
     RESULT=$?
     [ "$RESULT" -ne 0 ] && exit "$RESULT"
 else
@@ -95,62 +95,62 @@ else
     then
         echo "Unable to find: aclocal"
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
     if [ ! -x "${AUTOCONF}" ]
         then
         echo "Unable to find: autoconf"
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
     if [ ! -x "${AUTOHEADER}" ]
     then
         echo "Unable to find: autoheader"
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
     if [ ! -x "${AUTOMAKE}" ]
     then
         echo "Unable to find: automake"
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
     if [ ! -x "${AUTOPOINT}" ]
     then
         echo "Unable to find: autopoint"
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
     if [ ! -x "${LIBTOOLIZE}" ]
     then
         echo "Unable to find: libtoolize"
 
-        exit ${EXIT_FAILURE}
+        exit "${EXIT_FAILURE}"
     fi
-    ${AUTOPOINT} --force
+    "${AUTOPOINT}" --force
     RESULT=$?
     [ "$RESULT" -ne 0 ] && exit "$RESULT"
 
-    ${ACLOCAL} --force --install -I m4
+    "${ACLOCAL}" --force --install -I m4
     RESULT=$?
     [ "$RESULT" -ne 0 ] && exit "$RESULT"
 
-    ${LIBTOOLIZE} --force
+    "${LIBTOOLIZE}" --force
     RESULT=$?
     [ "$RESULT" -ne 0 ] && exit "$RESULT"
 
-    ${AUTOHEADER} --force
+    "${AUTOHEADER}" --force
     RESULT=$?
     [ "$RESULT" -ne 0 ] && exit "$RESULT"
 
-    ${AUTOCONF} --force
+    "${AUTOCONF}" --force
     RESULT=$?
     [ "$RESULT" -ne 0 ] && exit "$RESULT"
 
-    ${AUTOMAKE} --force --add-missing
+    "${AUTOMAKE}" --force --add-missing
     RESULT=$?
     [ "$RESULT" -ne 0 ] && exit "$RESULT"
 fi
 
-exit ${EXIT_SUCCESS}
+exit "${EXIT_SUCCESS}"
 

@@ -43,6 +43,48 @@ class Des3ContextTypeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             des3_context.set_key(None)
 
+    def test_crypt_des3_cbc(self):
+        """Tests the crypt_des3_cbc function."""
+        des3_context = pyfcrypto.des3_context()
+        des3_context.set_key(b"This is a key123")
+
+        encrypted_data = (
+            b"e\x86k\t\x01W\xd7d\xe4\xa4\xb3~\x80\xd3\xc3\x7fq{E}:L\n .2\xd1\xcf"
+            b"\x8a\xf1\xa0!"
+        )
+
+        decrypted_data = pyfcrypto.crypt_des3_cbc(
+            des3_context, pyfcrypto.crypt_modes.DECRYPT, b"This IV!", encrypted_data
+        )
+
+        self.assertEqual(decrypted_data, b"This is secret encrypted text!!!")
+
+        reencrypted_data = pyfcrypto.crypt_des3_cbc(
+            des3_context, pyfcrypto.crypt_modes.ENCRYPT, b"This IV!", decrypted_data
+        )
+
+        self.assertEqual(reencrypted_data, encrypted_data)
+
+    def test_crypt_des3_ecb(self):
+        """Tests the crypt_des3_ecb function."""
+        des3_context = pyfcrypto.des3_context()
+        des3_context.set_key(b"\x01\xea\x97\xbfE\x1c\xa8\x15")
+
+        encrypted_data = b"\xc2\r\x08\x10\x9a\x04\x04\xbf"
+        expected_decrypted_data = b"@\x00\x00\x00\x01\x00\x00\x00"
+
+        decrypted_data = pyfcrypto.crypt_des3_ecb(
+            des3_context, pyfcrypto.crypt_modes.DECRYPT, encrypted_data
+        )
+
+        self.assertEqual(decrypted_data, expected_decrypted_data)
+
+        reencrypted_data = pyfcrypto.crypt_des3_ecb(
+            des3_context, pyfcrypto.crypt_modes.ENCRYPT, decrypted_data
+        )
+
+        self.assertEqual(reencrypted_data, encrypted_data)
+
 
 if __name__ == "__main__":
     argument_parser = argparse.ArgumentParser()

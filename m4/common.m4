@@ -1,6 +1,6 @@
 dnl Checks for common headers and functions
 dnl
-dnl Version: 20260612
+dnl Version: 20261129
 
 dnl Function to test if a certain feature was disabled
 AC_DEFUN([AX_COMMON_ARG_DISABLE],
@@ -12,10 +12,10 @@ AC_DEFUN([AX_COMMON_ARG_DISABLE],
     [ac_cv_enable_$2=$enableval],
     [ac_cv_enable_$2="yes"])dnl
 
-    AC_CACHE_CHECK(
-      [whether to disable $3],
-      [ac_cv_enable_$2],
-      [ac_cv_enable_$2="yes"])dnl
+  AC_CACHE_CHECK(
+    [whether to disable $3],
+    [ac_cv_enable_$2],
+    [ac_cv_enable_$2="yes"])dnl
   ])
 
 dnl Function to test if a certain feature was enabled
@@ -28,10 +28,10 @@ AC_DEFUN([AX_COMMON_ARG_ENABLE],
     [ac_cv_enable_$2=$enableval],
     [ac_cv_enable_$2=$4])dnl
 
-    AC_CACHE_CHECK(
-      [whether to enable $3],
-      [ac_cv_enable_$2],
-      [ac_cv_enable_$2=$4])dnl
+  AC_CACHE_CHECK(
+    [whether to enable $3],
+    [ac_cv_enable_$2],
+    [ac_cv_enable_$2=$4])dnl
   ])
 
 dnl Function to test if the location of a certain feature was provided
@@ -39,15 +39,15 @@ AC_DEFUN([AX_COMMON_ARG_WITH],
   [AC_ARG_WITH(
     [$1],
     [AS_HELP_STRING(
-      [--with-$1[[=$5]]],
+      [--with-$1@<:@=$5@:>@],
       [$3 @<:@default=$4@:>@])],
     [ac_cv_with_$2=$withval],
     [ac_cv_with_$2=$4])dnl
 
-    AC_CACHE_CHECK(
-      [whether to use $3],
-      [ac_cv_with_$2],
-      [ac_cv_with_$2=$4])dnl
+  AC_CACHE_CHECK(
+    [whether to use $3],
+    [ac_cv_with_$2],
+    [ac_cv_with_$2=$4])dnl
   ])
 
 dnl Function to detect whether a specific compiler flag can be used
@@ -64,12 +64,16 @@ AC_DEFUN([AX_COMMON_CHECK_COMPILER_FLAG],
   dnl Force -Werror so Clang/GCC fail on unsupported options
   CFLAGS="$CFLAGS -Werror $1"
 
+  AC_LANG_PUSH(C)
+
   AC_COMPILE_IFELSE(
     [AC_LANG_PROGRAM([[]], [[]])],
     [AC_MSG_RESULT([yes])
-     eval variable_name="yes"],
+    eval variable_name="yes"],
     [AC_MSG_RESULT([no])
-     eval variable_name="no"])
+    eval variable_name="no"])
+
+  AC_LANG_POP(C)
 
   CFLAGS="$BACKUP_CFLAGS"
   ])
@@ -312,7 +316,7 @@ AC_DEFUN([AX_COMMON_CHECK_LOCAL],
   AS_IF(
     [test "x$ac_cv_enable_winapi" = xno],
     [AC_CHECK_HEADERS([libintl.h])
-  ])
+    ])
 
   dnl Headers included in common/types.h
   AC_CHECK_HEADERS([limits.h])

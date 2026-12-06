@@ -43,6 +43,19 @@ class Rc4ContextTypeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rc4_context.set_key(None)
 
+    def test_crypt_rc4(self):
+        """Tests the crypt_rc4 function."""
+        rc4_context = pyfcrypto.rc4_context()
+        rc4_context.set_key(b"test1")
+
+        unencrypted_data = b"This is secret encrypted text!!!"
+        encrypted_data = pyfcrypto.crypt_rc4(rc4_context, unencrypted_data)
+        self.assertNotEqual(encrypted_data, unencrypted_data)
+
+        rc4_context.set_key(b"test1")
+        decrypted_data = pyfcrypto.crypt_rc4(rc4_context, encrypted_data)
+        self.assertEqual(decrypted_data, unencrypted_data)
+
 
 if __name__ == "__main__":
     argument_parser = argparse.ArgumentParser()

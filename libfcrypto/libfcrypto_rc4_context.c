@@ -72,7 +72,7 @@ int libfcrypto_rc4_context_initialize(
 		 "%s: unable to create context.",
 		 function );
 
-		goto on_error;
+		return( -1 );
 	}
 	if( memory_set(
 	     internal_context,
@@ -86,19 +86,14 @@ int libfcrypto_rc4_context_initialize(
 		 "%s: unable to clear context.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_context );
+
+		return( -1 );
 	}
 	*context = (libfcrypto_rc4_context_t *) internal_context;
 
 	return( 1 );
-
-on_error:
-	if( internal_context != NULL )
-	{
-		memory_free(
-		 internal_context );
-	}
-	return( -1 );
 }
 
 /* Frees a RC4 context
@@ -311,9 +306,9 @@ int libfcrypto_rc4_crypt(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid ouput data size smaller than input data size.",
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
+		 "%s: invalid output data size value too small.",
 		 function );
 
 		return( -1 );

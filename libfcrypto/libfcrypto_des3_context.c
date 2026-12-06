@@ -24,8 +24,8 @@
 #include <memory.h>
 #include <types.h>
 
-#include "libfcrypto_des3_context.h"
 #include "libfcrypto_definitions.h"
+#include "libfcrypto_des3_context.h"
 #include "libfcrypto_libcerror.h"
 
 static uint8_t libfcrypto_des3_permutation_table[ 64 ] = {
@@ -142,7 +142,7 @@ int libfcrypto_des3_context_initialize(
 		 "%s: unable to create context.",
 		 function );
 
-		goto on_error;
+		return( -1 );
 	}
 	if( memory_set(
 	     internal_context,
@@ -156,19 +156,14 @@ int libfcrypto_des3_context_initialize(
 		 "%s: unable to clear context.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_context );
+
+		return( -1 );
 	}
 	*context = (libfcrypto_des3_context_t *) internal_context;
 
 	return( 1 );
-
-on_error:
-	if( internal_context != NULL )
-	{
-		memory_free(
-		 internal_context );
-	}
-	return( -1 );
 }
 
 /* Frees a DES3 context
@@ -613,8 +608,8 @@ int libfcrypto_des3_crypt_cbc(
 
 		return( -1 );
 	}
-	if( ( mode != LIBFCRYPTO_BLOWFISH_CRYPT_MODE_ENCRYPT )
-	 && ( mode != LIBFCRYPTO_BLOWFISH_CRYPT_MODE_DECRYPT ) )
+	if( ( mode != LIBFCRYPTO_DES3_CRYPT_MODE_ENCRYPT )
+	 && ( mode != LIBFCRYPTO_DES3_CRYPT_MODE_DECRYPT ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -708,7 +703,8 @@ int libfcrypto_des3_crypt_cbc(
 			{
 				block_data[ block_index ] = input_data[ data_offset++ ] ^ internal_initialization_vector[ block_index ];
 			}
-#endif
+#endif /* defined( LIBFCRYPTO_UNFOLLED_LOOPS ) */
+
 			data_offset -= 8;
 
 			byte_stream_copy_to_uint64_big_endian(
@@ -820,7 +816,7 @@ int libfcrypto_des3_crypt_cbc(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ENCRYPTION,
 				 LIBCERROR_ENCRYPTION_ERROR_GENERIC,
-				 "%s: unable to endrypt input data with second key.",
+				 "%s: unable to encrypt input data with second key.",
 				 function );
 
 				goto on_error;
@@ -862,7 +858,8 @@ int libfcrypto_des3_crypt_cbc(
 			{
 				output_data[ data_offset++ ] ^= internal_initialization_vector[ block_index ];
 			}
-#endif
+#endif /* defined( LIBFCRYPTO_UNFOLLED_LOOPS ) */
+
 			data_offset -= 8;
 
 			if( memory_copy(
@@ -1109,7 +1106,7 @@ int libfcrypto_des3_crypt_ecb(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ENCRYPTION,
 				 LIBCERROR_ENCRYPTION_ERROR_GENERIC,
-				 "%s: unable to endrypt input data with second key.",
+				 "%s: unable to encrypt input data with second key.",
 				 function );
 
 				return( -1 );

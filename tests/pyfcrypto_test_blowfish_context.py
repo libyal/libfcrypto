@@ -44,7 +44,7 @@ class BlowfishContextTypeTests(unittest.TestCase):
             blowfish_context.set_key(None)
 
     def test_crypt_blowfish_cbc(self):
-        """Tests the crypt_blowfish_cbc( function."""
+        """Tests the crypt_blowfish_cbc function."""
         blowfish_context = pyfcrypto.blowfish_context()
         blowfish_context.set_key(b"This is a key123")
 
@@ -60,7 +60,7 @@ class BlowfishContextTypeTests(unittest.TestCase):
         self.assertEqual(decrypted_data, b"This is secret encrypted text!!!")
 
     def test_crypt_blowfish_ecb(self):
-        """Tests the crypt_blowfish_ecb( function."""
+        """Tests the crypt_blowfish_ecb function."""
         blowfish_context = pyfcrypto.blowfish_context()
         blowfish_context.set_key(b"test1")
 
