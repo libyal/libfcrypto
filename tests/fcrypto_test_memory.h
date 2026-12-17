@@ -53,13 +53,9 @@ extern "C" {
 
 extern int fcrypto_test_malloc_attempts_before_fail;
 
-#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 extern int fcrypto_test_memcpy_attempts_before_fail;
-#endif
 
-#if defined( OPTIMIZATION_DISABLED )
 extern int fcrypto_test_memset_attempts_before_fail;
-#endif
 
 extern int fcrypto_test_realloc_attempts_before_fail;
 

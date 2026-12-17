@@ -52,7 +52,7 @@
 #define VAEND( argument_list ) \
 	va_end( argument_list ); }
 
-#endif /* defined( HAVE_STDARG_H ) || defined( WINAPI ) */
+#endif
 
 /* Fetches an error
  */
@@ -221,7 +221,7 @@ void VARARGS(
 #define VAEND( argument_list ) \
 	va_end( argument_list ); }
 
-#endif /* defined( HAVE_STDARG_H ) || defined( WINAPI ) */
+#endif
 
 /* Fetches and raises an error
  */
@@ -384,7 +384,7 @@ void VARARGS(
 #define VAEND( argument_list ) \
 	va_end( argument_list ); }
 
-#endif /* defined( HAVE_STDARG_H ) || defined( WINAPI ) */
+#endif
 
 /* Raises an error
  */

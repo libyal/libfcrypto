@@ -164,7 +164,7 @@ union byte_stream_float64
 	( value )  |= ( byte_stream )[ 5 ];
 
 #define byte_stream_copy_to_uint48_little_endian( byte_stream, value ) \
-	( value )   = ( byte_stream )[ 5 ]; \
+	( value )  |= ( byte_stream )[ 5 ]; \
 	( value ) <<= 8; \
 	( value )  |= ( byte_stream )[ 4 ]; \
 	( value ) <<= 8; \

@@ -82,14 +82,12 @@ void *malloc(
 	return( ptr );
 }
 
-#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
-
 static void *(*fcrypto_test_real_memcpy)(void *, const void *, size_t) = NULL;
 int fcrypto_test_memcpy_attempts_before_fail                           = -1;
 
 /* Custom memcpy for testing memory error cases
  * Note this function might fail if compiled with optimization and as a shared library
- * Returns a pointer to destination or NULL
+ * Returns a pointer to newly allocated data or NULL
  */
 void *memcpy(
        void *destination,
@@ -125,16 +123,12 @@ void *memcpy(
 	return( destination );
 }
 
-#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
-
-#if defined( OPTIMIZATION_DISABLED )
-
 static void *(*fcrypto_test_real_memset)(void *, int, size_t) = NULL;
 int fcrypto_test_memset_attempts_before_fail                  = -1;
 
 /* Custom memset for testing memory error cases
  * Note this function might fail if compiled with optimization and as a shared library
- * Returns a pointer to ptr or NULL
+ * Returns a pointer to newly allocated data or NULL
  */
 void *memset(
        void *ptr,
@@ -169,8 +163,6 @@ void *memset(
 
 	return( ptr );
 }
-
-#endif /* defined( OPTIMIZATION_DISABLED ) */
 
 static void *(*fcrypto_test_real_realloc)(void *, size_t) = NULL;
 int fcrypto_test_realloc_attempts_before_fail             = -1;
