@@ -60,14 +60,14 @@
 #else
 #define PyMODINIT_FUNC void
 #endif
-#endif
+#endif /* !defined( PyMODINIT_FUNC ) */
 
 #if !defined( PyVarObject_HEAD_INIT )
 #define PyVarObject_HEAD_INIT( type, size ) \
 	PyObject_HEAD_INIT( type ) \
 	size,
 
-#endif
+#endif /* !defined( PyVarObject_HEAD_INIT ) */
 
 #if PY_MAJOR_VERSION >= 3
 #define Py_TPFLAGS_HAVE_ITER		0
@@ -77,7 +77,7 @@
 #define Py_TYPE( object ) \
 	( ( (PyObject *) object )->ob_type )
 
-#endif
+#endif /* !defined( Py_TYPE ) */
 
 #endif /* !defined( _PYFCRYPTO_PYTHON_H ) */
 

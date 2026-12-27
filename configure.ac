@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libfcrypto],
-  [20261217],
+  [20261225],
   [https://github.com/libyal/libfcrypto/issues])
 
 AC_CONFIG_SRCDIR(
