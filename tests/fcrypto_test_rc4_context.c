@@ -1,7 +1,7 @@
 /*
  * Library rc4_context type test program
  *
- * Copyright (C) 2017-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2017-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -1400,6 +1400,8 @@ int fcrypto_test_rc4_crypt_rfc6229_256bit(
 	return( result );
 }
 
+/* typos:disable */
+
 /* TODO implement test vectors
  *
  * Key length: 40 bits.
@@ -1557,6 +1559,8 @@ int fcrypto_test_rc4_crypt_rfc6229_256bit(
  * DEC 4096 HEX 1000:  37 0b 1c 1f  e6 55 91 6d   97 fd 0d 47  ca 1d 72 b8
  *
  */
+
+ /* typos:enable */
 
 /* The main program
  */

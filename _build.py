@@ -4,7 +4,7 @@
 #
 # Version: 20260510
 #
-# Copyright (C) 2017-2026, Joachim Metz <joachim.metz@gmail.com>
+# Copyright (C) 2017-2027, Joachim Metz <joachim.metz@gmail.com>
 #
 # Refer to AUTHORS for acknowledgements.
 #
